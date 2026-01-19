@@ -1,0 +1,220 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Dashboard - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+    <a href="{% url 'registro_saida' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Registrar Saída
+    </a>
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #366092;">
+            <div class="card-body">
+                <h3 class="text-primary">{{ total_veiculos }}</h3>
+                <p><i class="bi bi-car-front"></i> Veículos Ativos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #28a745;">
+            <div class="card-body">
+                <h3 class="text-success">{{ total_motoristas }}</h3>
+                <p><i class="bi bi-people"></i> Motoristas Ativos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #ffc107;">
+            <div class="card-body">
+                <h3 class="text-warning">{{ veiculos_fora }}</h3>
+                <p><i class="bi bi-box-arrow-right"></i> Veículos Fora da Empresa</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #17a2b8;">
+            <div class="card-body">
+                <h3 class="text-info">{{ km_mes|floatformat:0 }}</h3>
+                <p><i class="bi bi-speedometer"></i> KM Rodados (Mês)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estatísticas de Pessoas -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card" style="border-left-color: #6c757d;">
+            <div class="card-body">
+                <h3 class="text-secondary">{{ total_visitantes }}</h3>
+                <p><i class="bi bi-person-badge"></i> Visitantes Cadastrados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card" style="border-left-color: #fd7e14;">
+            <div class="card-body">
+                <h3 class="text-warning">{{ pessoas_dentro }}</h3>
+                <p><i class="bi bi-building"></i> Pessoas Dentro da Empresa</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card" style="border-left-color: #20c997;">
+            <div class="card-body">
+                <a href="{% url 'registro_pessoa_entrada' %}" class="btn btn-success btn-sm mt-2">
+                    <i class="bi bi-plus-circle"></i> Registrar Entrada de Pessoa
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Veículos Atualmente Fora -->
+{% if veiculos_em_uso %}
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-exclamation-triangle"></i> Veículos Atualmente Fora
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Veículo</th>
+                        <th>Motorista</th>
+                        <th>Saída</th>
+                        <th>KM Saída</th>
+                        <th>Destino</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in veiculos_em_uso %}
+                    <tr>
+                        <td><strong>{{ registro.veiculo.placa }}</strong></td>
+                        <td>{{ registro.motorista.nome }}</td>
+                        <td>{{ registro.data_hora_entrada|date:"d/m/Y H:i" }}</td>
+                        <td>{{ registro.km_entrada|floatformat:1 }} km</td>
+                        <td>{{ registro.destino|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'registro_entrada' registro.pk %}" class="btn btn-sm btn-success">
+                                <i class="bi bi-box-arrow-in-left"></i> Registrar Entrada
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Pessoas Atualmente Dentro da Empresa -->
+{% if pessoas_em_empresa %}
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <i class="bi bi-building"></i> Pessoas Atualmente Dentro da Empresa
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Tipo</th>
+                        <th>Entrada</th>
+                        <th>Visitou</th>
+                        <th>Crachá</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in pessoas_em_empresa %}
+                    <tr>
+                        <td><strong>{{ registro.get_nome_pessoa }}</strong></td>
+                        <td>
+                            {% if registro.tipo_pessoa == 'FUNCIONARIO' %}
+                                <span class="badge bg-primary">Funcionário</span>
+                            {% else %}
+                                <span class="badge bg-info">Visitante</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ registro.data_hora_entrada|date:"d/m/Y H:i" }}</td>
+                        <td>{{ registro.pessoa_visitada|default:"-"|truncatewords:3 }}</td>
+                        <td>
+                            {{ registro.numero_cracha|default:"-" }}
+                            {% if registro.numero_cracha and not registro.cracha_devolvido %}
+                                <i class="bi bi-exclamation-circle text-warning" title="Crachá não devolvido"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'registro_pessoa_saida' registro.pk %}" class="btn btn-sm btn-success">
+                                <i class="bi bi-box-arrow-left"></i> Registrar Saída
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Registros Recentes -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-clock-history"></i> Registros Recentes
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Veículo</th>
+                        <th>Motorista</th>
+                        <th>Saída</th>
+                        <th>Entrada</th>
+                        <th>KM Rodado</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros_recentes %}
+                    <tr>
+                        <td><strong>{{ registro.veiculo.placa }}</strong></td>
+                        <td>{{ registro.motorista.nome }}</td>
+                        <td>{{ registro.data_hora_entrada|date:"d/m/Y H:i"|default:"-" }}</td>
+                        <td>{{ registro.data_hora_saida|date:"d/m/Y H:i"|default:"-" }}</td>
+                        <td>{{ registro.km_rodado|floatformat:1|default:"-" }} km</td>
+                        <td>
+                            {% if registro.finalizado %}
+                                <span class="badge bg-success">Finalizado</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pendente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Nenhum registro encontrado</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center mt-3">
+            <a href="{% url 'registro_list' %}" class="btn btn-outline-primary">
+                Ver Todos os Registros <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

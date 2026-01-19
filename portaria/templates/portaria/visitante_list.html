@@ -1,0 +1,56 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Visitantes - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-person-badge"></i> Visitantes</h1>
+    <a href="{% url 'visitante_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Cadastrar Visitante
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Documento</th>
+                        <th>Tipo</th>
+                        <th>Empresa</th>
+                        <th>Telefone</th>
+                        <th>Cadastrado em</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visitante in visitantes %}
+                    <tr>
+                        <td><strong>{{ visitante.nome }}</strong></td>
+                        <td>{{ visitante.documento }}</td>
+                        <td><span class="badge bg-info">{{ visitante.get_tipo_display }}</span></td>
+                        <td>{{ visitante.empresa|default:"-" }}</td>
+                        <td>{{ visitante.telefone|default:"-" }}</td>
+                        <td>{{ visitante.cadastrado_em|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'visitante_edit' visitante.pk %}" class="btn btn-sm btn-warning" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'visitante_delete' visitante.pk %}" class="btn btn-sm btn-danger" title="Excluir">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Nenhum visitante cadastrado</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Relatórios de Pessoas - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-file-earmark-person"></i> Relatórios de Pessoas</h1>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-funnel"></i> Filtros
+    </div>
+    <div class="card-body">
+        <form method="get">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">{{ form.data_inicio.label }}</label>
+                    {{ form.data_inicio }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">{{ form.data_fim.label }}</label>
+                    {{ form.data_fim }}
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">{{ form.tipo_pessoa.label }}</label>
+                    {{ form.tipo_pessoa }}
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">{{ form.visitante.label }}</label>
+                    {{ form.visitante }}
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">{{ form.finalizado.label }}</label>
+                    {{ form.finalizado }}
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+                <a href="{% url 'relatorios_pessoas' %}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Limpar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #366092;">
+            <div class="card-body">
+                <h3 class="text-primary">{{ total_registros }}</h3>
+                <p><i class="bi bi-journal-text"></i> Total de Registros</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #17a2b8;">
+            <div class="card-body">
+                <h3 class="text-info">{{ total_visitantes }}</h3>
+                <p><i class="bi bi-person-badge"></i> Visitantes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #007bff;">
+            <div class="card-body">
+                <h3 class="text-primary">{{ total_funcionarios }}</h3>
+                <p><i class="bi bi-people"></i> Funcionários</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card" style="border-left-color: #ffc107;">
+            <div class="card-body">
+                <h3 class="text-warning">{{ pessoas_dentro }}</h3>
+                <p><i class="bi bi-building"></i> Dentro da Empresa</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botões de Exportação -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-download"></i> Exportar Relatório</h5>
+        <div class="d-flex gap-2">
+            <a href="{% url 'exportar_pessoas_excel' %}?{{ request.GET.urlencode }}" class="btn btn-success">
+                <i class="bi bi-file-earmark-excel"></i> Exportar Excel
+            </a>
+            <a href="{% url 'exportar_pessoas_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Exportar PDF
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Tabela de Resultados -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-table"></i> Resultados ({{ total_registros }} registro{{ total_registros|pluralize }})
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Tipo</th>
+                        <th>Entrada</th>
+                        <th>Saída</th>
+                        <th>Tempo</th>
+                        <th>Visitou</th>
+                        <th>Crachá</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td><strong>{{ registro.get_nome_pessoa }}</strong></td>
+                        <td>
+                            {% if registro.tipo_pessoa == 'FUNCIONARIO' %}
+                                <span class="badge bg-primary">Func.</span>
+                            {% else %}
+                                <span class="badge bg-info">Visit.</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ registro.data_hora_entrada|date:"d/m/Y H:i" }}</td>
+                        <td>{{ registro.data_hora_saida|date:"d/m/Y H:i"|default:"-" }}</td>
+                        <td>
+                            {% if registro.tempo_permanencia %}
+                                {{ registro.tempo_permanencia|stringformat:"s"|slice:":8" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ registro.pessoa_visitada|default:"-"|truncatewords:3 }}</td>
+                        <td>
+                            {{ registro.numero_cracha|default:"-" }}
+                            {% if registro.numero_cracha and not registro.cracha_devolvido and not registro.finalizado %}
+                                <i class="bi bi-exclamation-circle text-warning" title="Não devolvido"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if registro.finalizado %}
+                                <span class="badge bg-success">Saiu</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Dentro</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">Nenhum registro encontrado com os filtros aplicados</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

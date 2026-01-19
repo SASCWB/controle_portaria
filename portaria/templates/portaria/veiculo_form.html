@@ -1,0 +1,97 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}{{ title }} - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-car-front"></i> {{ title }}</h1>
+    <a href="{% url 'veiculo_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Placa *</label>
+                    {{ form.placa }}
+                    {% if form.placa.errors %}
+                        <div class="text-danger small">{{ form.placa.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Marca *</label>
+                    {{ form.marca }}
+                    {% if form.marca.errors %}
+                        <div class="text-danger small">{{ form.marca.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Modelo *</label>
+                    {{ form.modelo }}
+                    {% if form.modelo.errors %}
+                        <div class="text-danger small">{{ form.modelo.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Ano *</label>
+                    {{ form.ano }}
+                    {% if form.ano.errors %}
+                        <div class="text-danger small">{{ form.ano.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Tipo *</label>
+                    {{ form.tipo }}
+                    {% if form.tipo.errors %}
+                        <div class="text-danger small">{{ form.tipo.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Cor</label>
+                    {{ form.cor }}
+                    {% if form.cor.errors %}
+                        <div class="text-danger small">{{ form.cor.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">KM Atual *</label>
+                    {{ form.km_atual }}
+                    {% if form.km_atual.errors %}
+                        <div class="text-danger small">{{ form.km_atual.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Observações</label>
+                {{ form.observacoes }}
+                {% if form.observacoes.errors %}
+                    <div class="text-danger small">{{ form.observacoes.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3 form-check">
+                {{ form.ativo }}
+                <label class="form-check-label">Veículo Ativo</label>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{% url 'veiculo_list' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

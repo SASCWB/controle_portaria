@@ -1,0 +1,73 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Registros - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-journal-text"></i> Registros de Portaria</h1>
+    <a href="{% url 'registro_saida' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Registrar Saída
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Veículo</th>
+                        <th>Motorista</th>
+                        <th>Saída</th>
+                        <th>KM Saída</th>
+                        <th>Entrada</th>
+                        <th>KM Entrada</th>
+                        <th>KM Rodado</th>
+                        <th>Destino</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td><strong>{{ registro.veiculo.placa }}</strong></td>
+                        <td>{{ registro.motorista.nome }}</td>
+                        <td>{{ registro.data_hora_entrada|date:"d/m/Y H:i"|default:"-" }}</td>
+                        <td>{{ registro.km_entrada|floatformat:1|default:"-" }}</td>
+                        <td>{{ registro.data_hora_saida|date:"d/m/Y H:i"|default:"-" }}</td>
+                        <td>{{ registro.km_saida|floatformat:1|default:"-" }}</td>
+                        <td>
+                            {% if registro.km_rodado %}
+                                <strong>{{ registro.km_rodado|floatformat:1 }} km</strong>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ registro.destino|default:"-"|truncatewords:5 }}</td>
+                        <td>
+                            {% if registro.finalizado %}
+                                <span class="badge bg-success">Finalizado</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pendente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not registro.finalizado %}
+                                <a href="{% url 'registro_entrada' registro.pk %}" class="btn btn-sm btn-success" title="Registrar Entrada">
+                                    <i class="bi bi-box-arrow-in-left"></i>
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">Nenhum registro encontrado</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

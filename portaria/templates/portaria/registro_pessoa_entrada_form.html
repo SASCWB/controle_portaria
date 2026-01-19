@@ -1,0 +1,138 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Registrar Entrada de Pessoa - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-box-arrow-in-right"></i> Registrar Entrada de Pessoa</h1>
+    <a href="{% url 'registro_pessoa_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Tipo de Pessoa *</label>
+                    {{ form.tipo_pessoa }}
+                    {% if form.tipo_pessoa.errors %}
+                        <div class="text-danger small">{{ form.tipo_pessoa.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4 mb-3" id="motorista_field">
+                    <label class="form-label">Funcionário</label>
+                    {{ form.motorista }}
+                    {% if form.motorista.errors %}
+                        <div class="text-danger small">{{ form.motorista.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4 mb-3" id="visitante_field">
+                    <label class="form-label">Visitante</label>
+                    {{ form.visitante }}
+                    {% if form.visitante.errors %}
+                        <div class="text-danger small">{{ form.visitante.errors }}</div>
+                    {% endif %}
+                    <small class="form-text text-muted">
+                        <a href="{% url 'visitante_create' %}" target="_blank">Cadastrar novo visitante</a>
+                    </small>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Data/Hora da Entrada *</label>
+                    {{ form.data_hora_entrada }}
+                    {% if form.data_hora_entrada.errors %}
+                        <div class="text-danger small">{{ form.data_hora_entrada.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Pessoa/Setor Visitado</label>
+                    {{ form.pessoa_visitada }}
+                    {% if form.pessoa_visitada.errors %}
+                        <div class="text-danger small">{{ form.pessoa_visitada.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Motivo da Visita</label>
+                {{ form.motivo }}
+                {% if form.motivo.errors %}
+                    <div class="text-danger small">{{ form.motivo.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Autorizado por</label>
+                    {{ form.autorizador }}
+                    {% if form.autorizador.errors %}
+                        <div class="text-danger small">{{ form.autorizador.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nº Crachá/Credencial</label>
+                    {{ form.numero_cracha }}
+                    {% if form.numero_cracha.errors %}
+                        <div class="text-danger small">{{ form.numero_cracha.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card bg-light mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Controle de Materiais/Equipamentos</h6>
+                    <div class="mb-3 form-check">
+                        {{ form.trouxe_materiais }}
+                        <label class="form-check-label">Trouxe materiais/equipamentos</label>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Descrição dos Materiais</label>
+                        {{ form.descricao_materiais }}
+                        {% if form.descricao_materiais.errors %}
+                            <div class="text-danger small">{{ form.descricao_materiais.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{% url 'registro_pessoa_list' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Registrar Entrada
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePessoaFields() {
+    const tipoPessoa = document.getElementById('id_tipo_pessoa').value;
+    const motoristaField = document.getElementById('motorista_field');
+    const visitanteField = document.getElementById('visitante_field');
+    
+    if (tipoPessoa === 'FUNCIONARIO') {
+        motoristaField.style.display = 'block';
+        visitanteField.style.display = 'none';
+        document.getElementById('id_visitante_field').value = '';
+    } else if (tipoPessoa === 'VISITANTE') {
+        motoristaField.style.display = 'none';
+        visitanteField.style.display = 'block';
+        document.getElementById('id_motorista_field').value = '';
+    }
+}
+
+// Executar ao carregar a página
+document.addEventListener('DOMContentLoaded', function() {
+    togglePessoaFields();
+});
+</script>
+{% endblock %}

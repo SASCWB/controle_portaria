@@ -1,0 +1,79 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Registrar Entrada - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-box-arrow-in-left"></i> Registrar Entrada de Veículo</h1>
+    <a href="{% url 'registro_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+</div>
+
+<!-- Informações da Saída -->
+<div class="card mb-3">
+    <div class="card-header bg-info text-white">
+        <i class="bi bi-info-circle"></i> Informações da Saída
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Veículo:</strong><br>
+                {{ registro.veiculo.placa }}
+            </div>
+            <div class="col-md-3">
+                <strong>Motorista:</strong><br>
+                {{ registro.motorista.nome }}
+            </div>
+            <div class="col-md-3">
+                <strong>Saída:</strong><br>
+                {{ registro.data_hora_entrada|date:"d/m/Y H:i" }}
+            </div>
+            <div class="col-md-3">
+                <strong>KM Saída:</strong><br>
+                {{ registro.km_entrada|floatformat:1 }} km
+            </div>
+        </div>
+        {% if registro.destino %}
+        <div class="row mt-2">
+            <div class="col-md-12">
+                <strong>Destino:</strong> {{ registro.destino }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Formulário de Entrada -->
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Data/Hora da Entrada *</label>
+                    {{ form.data_hora_saida }}
+                    {% if form.data_hora_saida.errors %}
+                        <div class="text-danger small">{{ form.data_hora_saida.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">KM de Entrada *</label>
+                    {{ form.km_saida }}
+                    {% if form.km_saida.errors %}
+                        <div class="text-danger small">{{ form.km_saida.errors }}</div>
+                    {% endif %}
+                    <small class="form-text text-muted">O KM rodado será calculado automaticamente</small>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{% url 'registro_list' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-save"></i> Registrar Entrada
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

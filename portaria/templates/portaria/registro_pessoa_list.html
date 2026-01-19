@@ -1,0 +1,88 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Registros de Pessoas - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people-fill"></i> Registros de Pessoas</h1>
+    <a href="{% url 'registro_pessoa_entrada' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Registrar Entrada
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Documento</th>
+                        <th>Tipo</th>
+                        <th>Entrada</th>
+                        <th>Saída</th>
+                        <th>Tempo</th>
+                        <th>Visitou</th>
+                        <th>Crachá</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td><strong>{{ registro.get_nome_pessoa }}</strong></td>
+                        <td>{{ registro.get_documento_pessoa }}</td>
+                        <td>
+                            {% if registro.tipo_pessoa == 'FUNCIONARIO' %}
+                                <span class="badge bg-primary">{{ registro.get_tipo_pessoa_display }}</span>
+                            {% else %}
+                                <span class="badge bg-info">{{ registro.get_tipo_pessoa_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ registro.data_hora_entrada|date:"d/m/Y H:i" }}</td>
+                        <td>{{ registro.data_hora_saida|date:"d/m/Y H:i"|default:"-" }}</td>
+                        <td>
+                            {% if registro.tempo_permanencia %}
+                                {{ registro.tempo_permanencia|stringformat:"s"|slice:":8" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ registro.pessoa_visitada|default:"-"|truncatewords:3 }}</td>
+                        <td>
+                            {% if registro.numero_cracha %}
+                                {{ registro.numero_cracha }}
+                                {% if not registro.cracha_devolvido and not registro.finalizado %}
+                                    <i class="bi bi-exclamation-circle text-warning" title="Crachá não devolvido"></i>
+                                {% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if registro.finalizado %}
+                                <span class="badge bg-success">Saiu</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Dentro</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not registro.finalizado %}
+                                <a href="{% url 'registro_pessoa_saida' registro.pk %}" class="btn btn-sm btn-success" title="Registrar Saída">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">Nenhum registro encontrado</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'portaria/base.html' %}
+
+{% block title %}Registrar Saída de Pessoa - Controle de Portaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-box-arrow-left"></i> Registrar Saída de Pessoa</h1>
+    <a href="{% url 'registro_pessoa_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+</div>
+
+<!-- Informações da Entrada -->
+<div class="card mb-3">
+    <div class="card-header bg-info text-white">
+        <i class="bi bi-info-circle"></i> Informações da Entrada
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Nome:</strong><br>
+                {{ registro.get_nome_pessoa }}
+            </div>
+            <div class="col-md-3">
+                <strong>Tipo:</strong><br>
+                {{ registro.get_tipo_pessoa_display }}
+            </div>
+            <div class="col-md-3">
+                <strong>Entrada:</strong><br>
+                {{ registro.data_hora_entrada|date:"d/m/Y H:i" }}
+            </div>
+            <div class="col-md-3">
+                <strong>Crachá:</strong><br>
+                {{ registro.numero_cracha|default:"Não informado" }}
+            </div>
+        </div>
+        {% if registro.pessoa_visitada %}
+        <div class="row mt-2">
+            <div class="col-md-6">
+                <strong>Visitou:</strong> {{ registro.pessoa_visitada }}
+            </div>
+            <div class="col-md-6">
+                <strong>Motivo:</strong> {{ registro.motivo|truncatewords:10 }}
+            </div>
+        </div>
+        {% endif %}
+        {% if registro.trouxe_materiais %}
+        <div class="row mt-2">
+            <div class="col-md-12">
+                <strong>Materiais na Entrada:</strong> {{ registro.descricao_materiais }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Formulário de Saída -->
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Data/Hora da Saída *</label>
+                    {{ form.data_hora_saida }}
+                    {% if form.data_hora_saida.errors %}
+                        <div class="text-danger small">{{ form.data_hora_saida.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3 form-check mt-4">
+                    {{ form.cracha_devolvido }}
+                    <label class="form-check-label"><strong>Crachá Devolvido</strong></label>
+                    {% if form.cracha_devolvido.errors %}
+                        <div class="text-danger small">{{ form.cracha_devolvido.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card bg-light mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Controle de Materiais na Saída</h6>
+                    <div class="mb-3 form-check">
+                        {{ form.levou_materiais }}
+                        <label class="form-check-label">Levou materiais/equipamentos</label>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Descrição dos Materiais</label>
+                        {{ form.descricao_materiais_saida }}
+                        {% if form.descricao_materiais_saida.errors %}
+                            <div class="text-danger small">{{ form.descricao_materiais_saida.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{% url 'registro_pessoa_list' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-save"></i> Registrar Saída
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
